@@ -6,6 +6,8 @@ The project follows semantic versioning for public releases.
 
 ## Unreleased
 
+## [0.2.0](RELEASE_NOTES_V0.2.0.md)
+
 - Add an offline browser comparison, a workflow feedback form and reproducible checks against four public workflow changes.
 - Recognize mixed-case standard runner labels and literal defaults such as `${{ matrix.os || 'ubuntu-latest' }}` when the matrix is static.
 - Price static matrix jobs per runner, apply exclusions before includes and flag incomplete estimates on either side of the change.
