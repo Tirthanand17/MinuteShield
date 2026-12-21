@@ -40,11 +40,12 @@ export function normalizeRunner(runsOn: unknown): string {
 
 export function runnerPrice(runsOn: unknown, customRates: Record<string, number> = {}): RunnerPrice {
   const label = normalizeRunner(runsOn);
-  if (label in customRates) return { label, usdPerMinute: customRates[label]!, source: 'custom' };
+  if (label.includes('${{')) return { label, usdPerMinute: null, source: 'unknown' };
+  if (Object.hasOwn(customRates, label)) return { label, usdPerMinute: customRates[label]!, source: 'custom' };
   if (label === 'self-hosted' || label.split(',').includes('self-hosted')) {
     return { label, usdPerMinute: 0, source: 'self-hosted' };
   }
-  if (label in EXACT_RATES) return { label, usdPerMinute: EXACT_RATES[label]!, source: 'github-standard' };
+  if (Object.hasOwn(EXACT_RATES, label)) return { label, usdPerMinute: EXACT_RATES[label]!, source: 'github-standard' };
 
   if (/^ubuntu-.*-arm$/.test(label)) return { label, usdPerMinute: 0.005, source: 'github-standard' };
   if (/^ubuntu-/.test(label)) return { label, usdPerMinute: 0.006, source: 'github-standard' };

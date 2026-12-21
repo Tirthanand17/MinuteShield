@@ -6,6 +6,8 @@ The project follows semantic versioning for public releases.
 
 ## Unreleased
 
+- Price static matrix jobs per runner, apply exclusions before includes and flag incomplete estimates on either side of the change.
+- Add a local workflow comparison demo and a read-only installation example for the published Action.
 - Count daily schedules across minute and hour lists, ranges and steps without double-counting overlaps.
 - Use the configured fallback and daily schedule on both sides of a change when no runs were observed.
 

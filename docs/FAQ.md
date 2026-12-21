@@ -10,11 +10,11 @@ No. The action fetches changed workflow YAML through GitHub APIs and parses it a
 
 ## Why does MinuteShield ask for `actions: read`?
 
-When available, recent Actions history lets MinuteShield calibrate workflow frequency and job duration instead of relying only on fallback assumptions. The recommended workflow also uses `contents: read` and `pull-requests: write` so it can read repository data and maintain its PR report.
+When available, recent Actions history lets MinuteShield calibrate workflow frequency and job duration instead of relying only on fallback assumptions. The read-only example also uses `contents: read` and `pull-requests: read` to load workflow files and inspect the changed paths.
 
 ## Can I disable the PR comment?
 
-Yes. Set the `comment` input to `false`. The action still exposes numeric outputs and can write the GitHub Actions job summary. Review whether `pull-requests: write` is still needed for your chosen integration.
+Yes. Set the `comment` input to `false`. The action still exposes numeric outputs and can write the GitHub Actions job summary. The [install example](install-example.yml) disables comments. Enable `comment` and grant `pull-requests: write` for editable PR reports.
 
 ## What happens for a brand-new workflow with no history?
 
@@ -22,11 +22,13 @@ MinuteShield uses configured fallback assumptions for run frequency and runtime,
 
 ## Does it understand matrices?
 
-Static matrices are expanded so their multiplicative cost is represented. Dynamic expressions cannot always be resolved safely from YAML alone, so MinuteShield treats them conservatively and lowers confidence instead of pretending to know the final fan-out.
+The [local demo](../README.md#try-a-change-locally) on `main` resolves literal matrix axes in runner labels, applies exclusions and includes, and prices each runner separately. The published v0.1.1 release can miss costs when the runner is a matrix expression.
+
+Runtime expressions, nested values and expansion beyond 256 jobs are approximate. The report on `main` flags partial estimates even when only the base workflow has missing prices. A job with a runtime-only matrix and a known runner is counted once unless other static axes are available.
 
 ## Does it price self-hosted or custom runners?
 
-MinuteShield flags runners it cannot price using its standard GitHub-hosted rate table. Self-hosted economics depend on infrastructure the repository owner controls, so fabricating a GitHub-style per-minute price would be misleading.
+MinuteShield flags runners it cannot price using its standard GitHub-hosted rate table. The built-in rate for `self-hosted` is zero. Set `customRunnerRates` to include your infrastructure costs.
 
 ## Why flag macOS jobs?
 

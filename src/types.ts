@@ -61,7 +61,9 @@ export interface WorkflowEstimate {
   triggerLoad: number;
   costPerRunUsd: number;
   monthlyUsd: number;
+  /** One entry per job ID and resolved runner label. */
   jobs: JobEstimate[];
+  dynamicMatrixJobs: string[];
   unpricedJobs: number;
 }
 
