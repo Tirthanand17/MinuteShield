@@ -13,7 +13,7 @@ See how a pull request changes the estimated monthly cost of GitHub Actions. Min
 
 [See four public workflow comparisons](docs/public-workflows.md) · [Share a result or setup problem](https://github.com/Tirthanand17/MinuteShield/issues/new?template=field-report.yml)
 
-The browser and command-line demos use the development version on `main`. The [released Action](#install-the-released-action) has its own version and setup instructions.
+The demos run the same estimator as the Action. See the [v0.2.0 upgrade notes](RELEASE_NOTES_V0.2.0.md) for changes that can affect budget thresholds.
 
 ## Try a change locally
 
@@ -67,7 +67,13 @@ jobs:
           fail-on-policy: 'false'
 ```
 
-The example pins the published `v0.1.1` release. The local demo, daily schedule fixes and per-runner matrix estimates shown here are on `main` and are pending release. See the [changelog](CHANGELOG.md).
+The example pins `v0.1.1`. For the improved matrix and schedule estimates, use the [v0.2.0 upgrade instructions](RELEASE_NOTES_V0.2.0.md) or pin the exact tested estimator build below. This commit contains the same Action bundle as the v0.2.0 source.
+
+```yaml
+- uses: Tirthanand17/MinuteShield@d0c30ec3383fee6eb789002b829ca141f027d5af
+```
+
+Keep the `with` inputs from the example above. Review the job summary before enabling enforcement because corrected estimates can cross existing limits.
 
 - To post and update a PR comment, set `comment: 'true'` and grant `pull-requests: write` where allowed.
 - To enforce a budget, copy [the example configuration](.minuteshield.yml.example) to `.minuteshield.yml` on the base branch, set the thresholds, then enable `fail-on-policy: 'true'`.
@@ -117,9 +123,9 @@ Run `npm run validate:public` to [check the estimates against pinned public work
 
 The JavaScript Action bundle is generated into `dist/` with `@vercel/ncc` and committed for release consumption.
 
-## Release status
+## Release history
 
-MinuteShield v0.1.1 is publicly released. Its new-workflow accuracy fix was validated from the separate public [demo repository](https://github.com/Tirthanand17/MinuteShield-demo) using the same workflow path that exposed the v0.1.0 underestimation: the estimate increased from about $1.98/month to $74.40/month and correctly crossed the configured $50 policy threshold while the macOS fixture itself remained skipped. See [`BUILD_STATUS.md`](BUILD_STATUS.md) and [`CHANGELOG.md`](CHANGELOG.md).
+See [GitHub Releases](https://github.com/Tirthanand17/MinuteShield/releases/latest) for the latest published version and the [changelog](CHANGELOG.md) for upgrade details. The [demo repository](https://github.com/Tirthanand17/MinuteShield-demo) reproduces the v0.1.1 new-workflow fix.
 
 ## Contributing
 

@@ -1,13 +1,19 @@
 # Build status
 
-## Current public state
+## v0.2.0 verification
+
+See the [release notes](RELEASE_NOTES_V0.2.0.md) for upgrade guidance and [GitHub Releases](https://github.com/Tirthanand17/MinuteShield/releases/latest) for the latest published tag.
+
+Use Node.js 24 and run `npm ci`, `npm run check` and `git diff --exit-code -- dist/ examples/MinuteShield.html`. The [public workflow checks](docs/public-workflows.md) verify four historical changes separately. The published tag should also pass [release verification](https://github.com/Tirthanand17/MinuteShield/actions/workflows/release-verify.yml).
+
+## v0.1.1 launch snapshot
 
 - Repository: `Tirthanand17/MinuteShield` — **public**.
 - GitHub Marketplace listing — **live**: https://github.com/marketplace/actions/minuteshield
 - GitHub Pages site — **live**: https://tirthanand17.github.io/MinuteShield/
-- Current patch release: **v0.1.1**.
+- Patch release: **v0.1.1**.
 - Release commit: `b65eaf304285da7effd3762b19fe6f66d28f838b`.
-- Tags `v0.1.1`, `v0.1`, and `v0` all point to that verified commit.
+- Tags `v0.1.1`, `v0.1`, and `v0` pointed to that verified commit at launch.
 - `action.yml` uses the GitHub Actions Node 24 runtime and the committed `dist/index.js` bundle.
 
 ## Authoritative CI validation

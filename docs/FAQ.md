@@ -22,9 +22,9 @@ MinuteShield uses configured fallback assumptions for run frequency and runtime,
 
 ## Does it understand matrices?
 
-The [local demo](../README.md#try-a-change-locally) on `main` resolves literal matrix axes in runner labels, applies exclusions and includes, and prices each runner separately. The published v0.1.1 release can miss costs when the runner is a matrix expression.
+The [v0.2.0 estimator](../RELEASE_NOTES_V0.2.0.md) resolves literal matrix axes in runner labels, applies exclusions and includes, and prices each runner separately. Version v0.1.1 can miss costs when the runner is a matrix expression.
 
-Runtime expressions, nested values and expansion beyond 256 jobs are approximate. The report on `main` flags partial estimates even when only the base workflow has missing prices. A job with a runtime-only matrix and a known runner is counted once unless other static axes are available.
+Runtime expressions, nested values and expansion beyond 256 jobs are approximate. The v0.2.0 report flags partial estimates even when only the base workflow has missing prices. A job with a runtime-only matrix and a known runner is counted once unless other static axes are available.
 
 ## Does it price self-hosted or custom runners?
 
