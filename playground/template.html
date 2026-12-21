@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Compare workflow costs · MinuteShield</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f6f9;color:#122544;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{width:min(1080px,92%);margin:30px auto}
+header,.options,footer,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c9d3de;padding-bottom:17px;font-weight:750}
+header span{font:600 13px system-ui;color:#11634c}
+svg{vertical-align:middle;margin-right:8px}
+h1{font-size:clamp(27px,4vw,41px);line-height:1.1;letter-spacing:-.04em;margin:26px 0 10px}
+p{margin:6px 0 18px;color:#4f6079}
+label,button,a{font-weight:650;font-size:15px}
+.pair{align-items:stretch;gap:16px}
+.pair label{flex:1 1 300px;min-width:0}
+textarea,input,button{font:inherit;border:1px solid #b7c4d4;border-radius:8px;color:inherit;background:white;padding:8px 12px}
+textarea{width:100%;resize:vertical;margin-top:7px;height:188px;font:13px/1.55 ui-monospace,monospace;display:block;white-space:pre;overflow:auto}
+button{cursor:pointer;font-weight:650;font-size:14px}
+button:hover{border-color:#077765}
+.options{justify-content:flex-start;margin:18px 0}
+input{margin-left:6px;width:88px}
+.options button{margin-left:auto;background:#08705e;color:white;border-color:#08705e;padding:10px 20px}
+#results{background:#122b4d;border-radius:14px;color:white;padding:22px 26px}
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.stats span{font-size:14px;color:#cfdeef}
+strong{display:block;font-size:clamp(21px,3vw,32px);letter-spacing:-.03em;overflow-wrap:anywhere}
+#delta{color:#84edcc}
+#status{margin:12px 0 0;color:#deebff;font-size:15px;border-top:1px solid #416086;padding-top:12px}
+#notes{font-size:14px;padding-left:18px;margin-bottom:0;overflow-wrap:anywhere}
+#error{color:#992519;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{margin:16px 0;color:#52657a;font-size:14px}
+a{color:#086553}
+small{display:block;font-size:13px;color:#52657a;margin-top:12px}
+@media(max-width:680px){main{margin-top:16px}.stats{grid-template-columns:1fr 1fr}.stats div:first-child{grid-column:span 2}.options button{margin:0;flex:1 1 auto}.options button[type=submit]{width:100%}textarea{height:148px;white-space:pre-wrap}input{width:74px;padding:8px}.options{gap:8px}#results{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><svg aria-hidden="true" width="26" height="30" viewBox="0 0 26 30"><path fill="#08705e" d="M13 0 25 5V14Q24 24 13 30 2 24 1 14V5Z"/><path fill="none" stroke="white" stroke-width="2.5" d="m6 14 5 5L20 9"/></svg>MinuteShield</div><span>● Offline comparison</span></header>
+<h1>What would this CI change cost?</h1>
+<p>Try adding macOS to Linux tests or paste two GitHub Actions workflows. Your YAML stays in this tab. No jobs run.</p>
+<form id="compare">
+<div class="pair">
+<label>Before<textarea id="base" spellcheck="false" autocomplete="off" maxlength="150000" required></textarea></label>
+<label>After<textarea id="head" spellcheck="false" autocomplete="off" maxlength="150000" required></textarea></label>
+</div>
+<div class="options">
+<label>Min/job<input type="number" id="minutes" min="0.1" max="10080" step="any" value="8" required></label>
+<label>Runs/day<input type="number" id="runs" min="0" max="100000" step="any" value="5" required></label>
+<button type="button" id="swap">Swap</button>
+<button type="button" id="restore">Reset example</button>
+<button type="submit">Compare costs →</button>
+</div>
+</form>
+<div aria-live="polite">
+<p id="error" role="alert" hidden></p>
+<section id="results" hidden>
+<div class="stats">
+<div><span>Monthly change</span><strong id="delta"></strong></div>
+<div><span>Before / month</span><strong id="before"></strong></div>
+<div><span>After / month</span><strong id="after"></strong></div>
+</div>
+<p id="status"></p>
+<ul id="notes"></ul>
+</section>
+</div>
+<small>USD at built-in rates, rounded up to whole minutes over 30 days. Daily schedules can raise the assumed frequency.
+Included minutes, skipped jobs and free public runners may reduce charges. Self-hosted runners count as $0.</small>
+<footer>
+<a href="https://github.com/Tirthanand17/MinuteShield#install-the-released-action" target="_blank" rel="noreferrer">Install the Action ↗</a>
+<a href="https://github.com/Tirthanand17/MinuteShield/issues/new?template=field-report.yml" target="_blank" rel="noreferrer">Share feedback on GitHub ↗</a>
+</footer>
+<small>This demo uses the development version. Feedback opens a blank public form. Remove private details before posting.</small>
+</main>
+<!-- license -->
+<!-- script -->
+</body>
+</html>

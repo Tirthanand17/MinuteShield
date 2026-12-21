@@ -45,7 +45,8 @@ export function runnerPrice(runsOn: unknown, customRates: Record<string, number>
   if (label === 'self-hosted' || label.split(',').includes('self-hosted')) {
     return { label, usdPerMinute: 0, source: 'self-hosted' };
   }
-  if (Object.hasOwn(EXACT_RATES, label)) return { label, usdPerMinute: EXACT_RATES[label]!, source: 'github-standard' };
+  const standardLabel = label.toLowerCase();
+  if (Object.hasOwn(EXACT_RATES, standardLabel)) return { label, usdPerMinute: EXACT_RATES[standardLabel]!, source: 'github-standard' };
 
   if (/^ubuntu-.*-arm$/.test(label)) return { label, usdPerMinute: 0.005, source: 'github-standard' };
   if (/^ubuntu-/.test(label)) return { label, usdPerMinute: 0.006, source: 'github-standard' };

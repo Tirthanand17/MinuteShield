@@ -1,0 +1,43 @@
+name: Workflow feedback
+description: Tell us what happened when you tried MinuteShield on a workflow you maintain.
+title: "Workflow feedback — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Share only information you have permission to publish.
+        Omit private links, workflow contents, credentials and personal information.
+        Positive results, false alarms and abandoned trials are equally useful.
+  - type: dropdown
+    id: usage
+    attributes:
+      label: How did you try MinuteShield?
+      options:
+        - Offline browser comparison
+        - Local command line
+        - GitHub Action on one pull request
+        - GitHub Action on multiple pull requests
+        - Tried to set it up but could not finish
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit, if known
+      placeholder: v0.1.1 or a commit SHA
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What were you trying to decide? What happened?
+      description: Describe the workflow change, the estimate or setup problem, and whether it affected your decision.
+    validations:
+      required: true
+  - type: input
+    id: example
+    attributes:
+      label: Optional public workflow or pull request
+      description: A public link helps maintainers reproduce the result. Leave it blank for private work.
+  - type: textarea
+    id: next
+    attributes:
+      label: What would make the next review easier?
