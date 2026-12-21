@@ -60,20 +60,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: Tirthanand17/MinuteShield@v0.1.1
+      - uses: Tirthanand17/MinuteShield@v0.2.0
         with:
           github-token: ${{ github.token }}
           comment: 'false'
           fail-on-policy: 'false'
 ```
 
-The example pins `v0.1.1`. For the improved matrix and schedule estimates, use the [v0.2.0 upgrade instructions](RELEASE_NOTES_V0.2.0.md) or pin the exact tested estimator build below. This commit contains the same Action bundle as the v0.2.0 source.
+The example pins [v0.2.0](https://github.com/Tirthanand17/MinuteShield/releases/tag/v0.2.0). For a full commit pin, replace the `uses` line with the following line and keep the same `with` inputs.
 
 ```yaml
-- uses: Tirthanand17/MinuteShield@d0c30ec3383fee6eb789002b829ca141f027d5af
+- uses: Tirthanand17/MinuteShield@26c13c7bfb05102d2fee83dd354faceddb28dbd2
 ```
 
-Keep the `with` inputs from the example above. Review the job summary before enabling enforcement because corrected estimates can cross existing limits.
+If you are upgrading from v0.1.1, [review the changes](RELEASE_NOTES_V0.2.0.md) before enabling enforcement. More accurate estimates can cross existing budget limits.
 
 - To post and update a PR comment, set `comment: 'true'` and grant `pull-requests: write` where allowed.
 - To enforce a budget, copy [the example configuration](.minuteshield.yml.example) to `.minuteshield.yml` on the base branch, set the thresholds, then enable `fail-on-policy: 'true'`.

@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: Tirthanand17/MinuteShield@v0.1.1
+      - uses: Tirthanand17/MinuteShield@v0.2.0
         with:
           github-token: ${{ github.token }}
           comment: 'false'
