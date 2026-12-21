@@ -96,4 +96,40 @@ describe('analysis engine', () => {
     expect(after.jobs[0]?.estimatedMinutes).toBe(8);
     expect(result.afterMonthlyUsd).toBeCloseTo(69.12, 4);
   });
+
+  it('flags the cost of a new schedule with multiple minutes in each active hour', () => {
+    const headText = frequentSchedule.replace('*/30 * * * *', '*/10 9-16 * * *');
+    const result = analyzeWorkflows([{ path: 'schedule.yml', baseText: null, headText }], DEFAULT_CONFIG);
+
+    expect(result.afterMonthlyUsd).toBeCloseTo(69.12);
+    expect(result.policyBreached).toBe(true);
+    expect(result.findings.some((f) => f.code === 'schedule-high-frequency')).toBe(true);
+  });
+
+  it.each([undefined, { samples: 0, runsPerDay: 0 }])(
+    'uses schedule estimates on both sides of an edit without observed runs (%j)', (history) => {
+      const path = 'schedule.yml';
+      const headText = frequentSchedule.replace('*/30', '*/15');
+      const result = analyzeWorkflows(
+        [{ path, baseText: frequentSchedule, headText }], DEFAULT_CONFIG, history ? { [path]: history } : {}
+      );
+
+      expect(result.workflows[0]?.before?.runsPerDay).toBe(48);
+      expect(result.workflows[0]?.after?.runsPerDay).toBe(96);
+      expect(result.monthlyDeltaUsd).toBeCloseTo(69.12);
+      expect(result.policyBreached).toBe(true);
+    }
+  );
+
+  it('preserves measured frequency scaling when observed runs are available', () => {
+    const path = 'schedule.yml';
+    const headText = frequentSchedule.replace('*/30', '*/15');
+    const result = analyzeWorkflows(
+      [{ path, baseText: frequentSchedule, headText }], DEFAULT_CONFIG,
+      { [path]: { samples: 20, runsPerDay: 10 } }
+    );
+
+    expect(result.workflows[0]?.before?.runsPerDay).toBe(10);
+    expect(result.workflows[0]?.after?.runsPerDay).toBe(20);
+  });
 });
