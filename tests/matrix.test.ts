@@ -123,3 +123,29 @@ it('reports the reverse change as an estimated savings', () => {
   expect(renderMarkdown(result)).toContain('-$148.80');
   expect(result.policyBreached).toBe(false);
 });
+
+describe('public workflow patterns', () => {
+  const runner = "${{ matrix.os || 'ubuntu-latest' }}";
+
+  it('uses a literal default only on rows without a runner value', () => {
+    const result = estimate({ include: [
+      { python: '3.14' }, { os: 'windows-latest' }, { os: 'macOS-latest' }
+    ] }, runner);
+    expect(result.afterMonthlyUsd).toBeCloseTo(93.60);
+    expect(result.findings.find(f => f.code === 'macos-runner')?.estimatedMonthlyUsd).toBeCloseTo(74.40);
+    expect(result.workflows[0]?.after?.unpricedJobs).toBe(0);
+  });
+
+  it('keeps unresolved values unknown even if there is a literal default', () => {
+    for (const matrix of ['${{ fromJSON(inputs.config) }}', { os: ['${{ inputs.runner }}'] }]) {
+      const result = estimate(matrix, runner);
+      expect(result.afterMonthlyUsd).toBe(0);
+      expect(renderMarkdown(result)).toContain('Partial estimate');
+    }
+  });
+
+  it('never treats expressions in a fallback as static labels', () => {
+    const result = estimate({ node: [22] }, '${{ matrix.os || inputs.runner }}');
+    expect(result.workflows[0]?.after?.unpricedJobs).toBe(1);
+  });
+});

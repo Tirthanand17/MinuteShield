@@ -100,7 +100,7 @@ export function estimateWorkflow(
     if (matrix.dynamic) dynamicMatrixJobs.push(id);
     const copiesByRunner = new Map<string, number>();
     for (const row of matrix.rows) {
-      const runner = normalizeRunner(resolveRunner(job['runs-on'], row));
+      const runner = normalizeRunner(resolveRunner(job['runs-on'], row, matrix.dynamic));
       copiesByRunner.set(runner, (copiesByRunner.get(runner) ?? 0) + 1);
     }
     const historyMinutes = history?.jobMedianMinutes?.[displayName] ?? history?.jobMedianMinutes?.[id] ?? history?.medianJobMinutes;

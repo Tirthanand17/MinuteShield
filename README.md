@@ -7,6 +7,14 @@ See how a pull request changes the estimated monthly cost of GitHub Actions. Min
 
 [Marketplace](https://github.com/marketplace/actions/minuteshield) · [Cost calculator](https://tirthanand17.github.io/MinuteShield/) · [FAQ](docs/FAQ.md) · [Contributing](CONTRIBUTING.md)
 
+## Try it without installing anything
+
+**[Download the offline comparison](https://github.com/Tirthanand17/MinuteShield/raw/refs/heads/main/examples/MinuteShield.html)** and open the saved HTML file in a browser. If the browser displays the source, save it as `MinuteShield.html`. Change the minutes or runs per day, or paste two workflow revisions. The comparison runs locally, needs no account and sends no workflow data.
+
+[See four public workflow comparisons](docs/public-workflows.md) · [Share a result or setup problem](https://github.com/Tirthanand17/MinuteShield/issues/new?template=field-report.yml)
+
+The browser and command-line demos use the development version on `main`. The [released Action](#install-the-released-action) has its own version and setup instructions.
+
 ## Try a change locally
 
 What happens if you add macOS to a Linux test matrix that runs on Node 22 and 24?
@@ -104,6 +112,8 @@ See [`SECURITY.md`](SECURITY.md) for vulnerability reporting.
 npm ci
 npm run check
 ```
+
+Run `npm run validate:public` to [check the estimates against pinned public workflow changes](docs/public-workflows.md). This optional command requires network access or local copies. Run `npm run playground` to rebuild the offline HTML from [its source](playground) and the same TypeScript engine used by the Action.
 
 The JavaScript Action bundle is generated into `dist/` with `@vercel/ncc` and committed for release consumption.
 

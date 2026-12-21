@@ -49,7 +49,7 @@ export function inspectWorkflow(
         });
         continue;
       }
-      if (config.policy.warnOnMacos && runner.startsWith('macos-')) {
+      if (config.policy.warnOnMacos && runner.toLowerCase().startsWith('macos-')) {
         const finding: Finding = {
           code: 'macos-runner', severity: 'warning', workflow: path, job: id,
           message: `Job uses ${runner}. Standard macOS runners cost more per minute than standard Linux runners.`,
@@ -58,7 +58,7 @@ export function inspectWorkflow(
         finding.estimatedMonthlyUsd = estimateJob.costPerRunUsd * estimate.runsPerDay * 30;
         findings.push(finding);
       }
-      if (config.policy.warnOnWindows && runner.startsWith('windows-')) {
+      if (config.policy.warnOnWindows && runner.toLowerCase().startsWith('windows-')) {
         const finding: Finding = {
           code: 'windows-runner', severity: 'info', workflow: path, job: id,
           message: `Job uses ${runner}, which costs more per minute than standard Linux.`,

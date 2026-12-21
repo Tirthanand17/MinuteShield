@@ -18,7 +18,13 @@ npm ci
 npm run check
 ```
 
-`npm run check` performs TypeScript checking, the Vitest suite, and the production NCC build.
+`npm run check` performs TypeScript checking, the Vitest suite, the production NCC build and the offline example build. Commit the rebuilt `examples/MinuteShield.html` alongside any relevant source changes.
+
+## Contribute a workflow example
+
+[Share a real use case](https://github.com/Tirthanand17/MinuteShield/issues/new?template=field-report.yml) or propose a regression test. A useful comparison includes two public workflow revisions, a count of the jobs per runner and the expected change under the documented assumptions. Include a zero-change example if a refactor should leave costs unchanged.
+
+Follow the [validation guide](docs/public-workflows.md) to check a new case. Keep the difference between a reference workflow, a trial and repeated use explicit. Never list a project as an adopter based on a test fixture.
 
 ## Pull requests
 

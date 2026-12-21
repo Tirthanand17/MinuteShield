@@ -8,10 +8,12 @@
   "scripts": {
     "build": "ncc build src/index.ts -o dist --minify",
     "typecheck": "tsc --noEmit",
+    "playground": "node playground/build.mjs",
     "demo": "tsc -p tsconfig.local.json && node examples/compare.mjs",
+    "validate:public": "tsc -p tsconfig.local.json && node examples/validate.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build && npm run playground"
   },
   "dependencies": {
     "@actions/core": "^1.11.1",
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@types/node": "^24.3.1",
     "@vercel/ncc": "^0.38.3",
+    "esbuild": "0.28.2",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
   }

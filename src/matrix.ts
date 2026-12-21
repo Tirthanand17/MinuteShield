@@ -74,9 +74,18 @@ export function expandMatrix(job: Record<string, any>): { rows: Row[]; dynamic: 
   return { rows, dynamic };
 }
 
-export function resolveRunner(runsOn: unknown, row: Row): unknown {
+export function resolveRunner(runsOn: unknown, row: Row, dynamic = false): unknown {
   function substitute(label: unknown): unknown {
     if (typeof label !== 'string') return label;
+    // Support a literal default in include-only matrices. A runtime matrix
+    // may supply a label that is absent here, so leave that case unresolved.
+    const fallback = /^\s*\$\{\{\s*matrix\.([a-zA-Z_][\w-]*)\s*\|\|\s*'([\w.-]+)'\s*\}\}\s*$/.exec(label);
+    if (fallback) {
+      const [, key, defaultLabel] = fallback;
+      if (!Object.hasOwn(row, key!)) return dynamic ? label : defaultLabel;
+      const value = row[key!];
+      return isLiteral(value) ? String(value || defaultLabel) : label;
+    }
     return label.replace(/\$\{\{\s*matrix\.([a-zA-Z_][\w-]*)\s*\}\}/g, (expression, key) =>
       Object.hasOwn(row, key) && isLiteral(row[key]) ? String(row[key]) : expression
     );

@@ -20,3 +20,8 @@ describe('runner pricing', () => {
     expect(roundedBillableMinutes(4)).toBe(4);
   });
 });
+
+it('recognizes mixed-case standard labels while respecting exact custom rates', () => {
+  expect(runnerPrice('macOS-latest').usdPerMinute).toBe(0.062);
+  expect(runnerPrice('macOS-latest', { 'macOS-latest': 0.04 }).usdPerMinute).toBe(0.04);
+});
