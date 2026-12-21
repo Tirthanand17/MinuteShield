@@ -4,6 +4,11 @@ All notable changes to MinuteShield are documented here.
 
 The project follows semantic versioning for public releases.
 
+## Unreleased
+
+- Count daily schedules across minute and hour lists, ranges and steps without double-counting overlaps.
+- Use the configured fallback and daily schedule on both sides of a change when no runs were observed.
+
 ## [0.1.1] - 2026-09-19
 
 ### Fixed

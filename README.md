@@ -68,6 +68,12 @@ MinuteShield combines runner USD/minute × rounded historical job duration × ma
 
 The result is a **preventive estimate, not an invoice**. Included plan minutes, dynamic matrices, conditional jobs, custom/self-hosted economics, enterprise arrangements, taxes, and future GitHub pricing can make billed spend differ.
 
+### Daily schedules
+
+For a daily cron expression, MinuteShield counts distinct minutes and hours, then multiplies them. For example, `*/10 9-16 * * *` runs six times per hour for eight hours, or 48 times per day. Lists, numeric ranges and steps are supported. Schedules that restrict the day or month, and unsupported expressions, use a rough estimate of one run per day.
+
+When no runs were observed, each side of a workflow change uses the higher of the configured default and the estimated daily schedule. With observed runs, MinuteShield keeps using measured frequency and scales it for trigger changes.
+
 ## Security model
 
 MinuteShield avoids executing untrusted PR code. It fetches YAML and workflow history through GitHub APIs and parses the YAML as data only. Policy is loaded from the base SHA so a pull request cannot raise its own allowed cost threshold. The recommended integration uses `pull_request`, not `pull_request_target`.

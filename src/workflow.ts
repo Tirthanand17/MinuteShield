@@ -46,17 +46,25 @@ function scheduleEntries(doc: WorkflowDoc): Array<Record<string, any>> {
   return Array.isArray(schedule) ? schedule.filter((x) => x && typeof x === 'object') : [];
 }
 
-function fieldFrequency(field: string, max: number): number | null {
-  const value = field.trim();
-  if (value === '*') return max;
-  const every = value.match(/^\*\/(\d+)$/);
-  if (every) {
-    const n = Number(every[1]);
-    return n > 0 ? max / n : null;
+// Count distinct offsets within one field. Steps restart at the next
+// hour/day, and overlapping ranges must not count the same instant twice.
+function fieldFrequency(field: string, limit: number): number | null {
+  const offsets = new Set<number>();
+  for (const part of field.split(',')) {
+    const match = /^(\*|\d+)(?:-(\d+))?(?:\/(\d+))?$/.exec(part);
+    if (!match) return null;
+
+    const [, first, last, stepText] = match;
+    if (first === '*' && last != null) return null;
+    const start = first === '*' ? 0 : Number(first);
+    const end = last != null ? Number(last)
+      : first === '*' || stepText != null ? limit - 1 : start;
+    const step = Number(stepText ?? 1);
+    if (start > end || end >= limit || !Number.isSafeInteger(step) || step < 1) return null;
+
+    for (let offset = start; offset <= end; offset += step) offsets.add(offset);
   }
-  if (/^\d+(,\d+)+$/.test(value)) return value.split(',').length;
-  if (/^\d+$/.test(value)) return 1;
-  return null;
+  return offsets.size;
 }
 
 export function cronRunsPerDay(cron: string): number {
@@ -67,8 +75,7 @@ export function cronRunsPerDay(cron: string): number {
   const minuteFreq = fieldFrequency(minute, 60);
   const hourFreq = fieldFrequency(hour, 24);
   if (minuteFreq == null || hourFreq == null) return 1;
-  if (hour === '*' || hour.startsWith('*/')) return Math.max(1, minuteFreq * hourFreq);
-  return Math.max(1, hourFreq);
+  return minuteFreq * hourFreq;
 }
 
 export function scheduleRunsPerDay(doc: WorkflowDoc): number {
@@ -122,11 +129,13 @@ export function estimateWorkflow(
     };
   });
   const costPerRunUsd = jobs.reduce((sum, job) => sum + job.costPerRunUsd, 0);
-  const runsPerDay = Math.max(0, runsPerDayOverride ?? history?.runsPerDay ?? config.estimation.defaultRunsPerDay);
+  const scheduled = scheduleRunsPerDay(doc);
+  const fallback = Math.max(config.estimation.defaultRunsPerDay, scheduled);
+  const runsPerDay = Math.max(0, runsPerDayOverride ?? history?.runsPerDay ?? fallback);
   return {
     path,
     runsPerDay,
-    scheduleRunsPerDay: scheduleRunsPerDay(doc),
+    scheduleRunsPerDay: scheduled,
     triggerLoad: triggerLoad(doc),
     costPerRunUsd,
     monthlyUsd: costPerRunUsd * runsPerDay * 30,
