@@ -6,15 +6,17 @@ on:
 permissions:
   contents: read
   actions: read
-  pull-requests: write
+  pull-requests: read
 concurrency:
   group: minuteshield-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   cost-guard:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: YOUR_ORG/minuteshield@v1
+      - uses: Tirthanand17/MinuteShield@v0.1.1
         with:
           github-token: ${{ github.token }}
+          comment: 'false'
+          fail-on-policy: 'false'

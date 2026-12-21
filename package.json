@@ -8,6 +8,7 @@
   "scripts": {
     "build": "ncc build src/index.ts -o dist --minify",
     "typecheck": "tsc --noEmit",
+    "demo": "tsc -p tsconfig.local.json && node examples/compare.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm test && npm run build"

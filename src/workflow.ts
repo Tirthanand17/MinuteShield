@@ -1,5 +1,6 @@
 import { parse } from 'yaml';
-import { roundedBillableMinutes, runnerPrice } from './pricing.js';
+import { expandMatrix, resolveRunner } from './matrix.js';
+import { normalizeRunner, roundedBillableMinutes, runnerPrice } from './pricing.js';
 import type { MinuteShieldConfig, WorkflowEstimate, WorkflowHistory } from './types.js';
 
 export type WorkflowDoc = Record<string, any>;
@@ -11,25 +12,8 @@ export function parseWorkflow(text: string): WorkflowDoc {
 }
 
 export function matrixCopies(job: Record<string, any>): { copies: number; dynamic: boolean } {
-  const matrix = job.strategy?.matrix;
-  if (!matrix || typeof matrix !== 'object' || Array.isArray(matrix)) return { copies: 1, dynamic: false };
-  let copies = 1;
-  let dynamic = false;
-  let dimensions = 0;
-  for (const [key, value] of Object.entries(matrix)) {
-    if (key === 'include' || key === 'exclude') continue;
-    dimensions += 1;
-    if (Array.isArray(value)) copies *= Math.max(1, value.length);
-    else {
-      dynamic = true;
-      copies *= 1;
-    }
-  }
-  if (dimensions === 0) copies = 1;
-  const includeCount = Array.isArray(matrix.include) ? matrix.include.length : 0;
-  const excludeCount = Array.isArray(matrix.exclude) ? matrix.exclude.length : 0;
-  copies = Math.max(1, copies - excludeCount + includeCount);
-  return { copies: Math.min(256, copies), dynamic };
+  const { rows, dynamic } = expandMatrix(job);
+  return { copies: rows.length, dynamic };
 }
 
 function listEvents(on: unknown): string[] {
@@ -109,24 +93,28 @@ export function estimateWorkflow(
   runsPerDayOverride?: number
 ): WorkflowEstimate {
   const jobsObject = doc.jobs && typeof doc.jobs === 'object' ? doc.jobs as Record<string, Record<string, any>> : {};
-  const jobs = Object.entries(jobsObject).map(([id, job]) => {
+  const dynamicMatrixJobs: string[] = [];
+  const jobs = Object.entries(jobsObject).flatMap(([id, job]) => {
     const displayName = typeof job.name === 'string' && !job.name.includes('${{') ? job.name : id;
-    const price = runnerPrice(job['runs-on'], config.customRunnerRates);
-    const matrix = matrixCopies(job);
+    const matrix = expandMatrix(job);
+    if (matrix.dynamic) dynamicMatrixJobs.push(id);
+    const copiesByRunner = new Map<string, number>();
+    for (const row of matrix.rows) {
+      const runner = normalizeRunner(resolveRunner(job['runs-on'], row));
+      copiesByRunner.set(runner, (copiesByRunner.get(runner) ?? 0) + 1);
+    }
     const historyMinutes = history?.jobMedianMinutes?.[displayName] ?? history?.jobMedianMinutes?.[id] ?? history?.medianJobMinutes;
     const estimatedMinutes = Math.max(0.1, historyMinutes ?? config.estimation.defaultJobMinutes);
     const billedMinutes = roundedBillableMinutes(estimatedMinutes);
-    const costPerRunUsd = price.usdPerMinute == null ? 0 : billedMinutes * price.usdPerMinute * matrix.copies;
-    return {
-      id,
-      displayName,
-      runner: price.label,
-      ratePerMinuteUsd: price.usdPerMinute,
-      estimatedMinutes,
-      matrixCopies: matrix.copies,
-      costPerRunUsd,
-      priced: price.usdPerMinute != null
-    };
+    return Array.from(copiesByRunner, ([runner, matrixCopies]) => {
+      const price = runnerPrice(runner, config.customRunnerRates);
+      return {
+        id, displayName, runner, estimatedMinutes, matrixCopies,
+        ratePerMinuteUsd: price.usdPerMinute,
+        costPerRunUsd: billedMinutes * (price.usdPerMinute ?? 0) * matrixCopies,
+        priced: price.usdPerMinute != null
+      };
+    });
   });
   const costPerRunUsd = jobs.reduce((sum, job) => sum + job.costPerRunUsd, 0);
   const scheduled = scheduleRunsPerDay(doc);
@@ -140,6 +128,7 @@ export function estimateWorkflow(
     costPerRunUsd,
     monthlyUsd: costPerRunUsd * runsPerDay * 30,
     jobs,
+    dynamicMatrixJobs,
     unpricedJobs: jobs.filter((j) => !j.priced).length
   };
 }

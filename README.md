@@ -1,57 +1,69 @@
 # MinuteShield
 
-MinuteShield is a preventive GitHub Actions cost guard. It reviews pull requests that change workflow YAML, estimates the before/after monthly runner cost, flags common CI-minute waste, and can block cost regressions before merge.
+See how a pull request changes the estimated monthly cost of GitHub Actions. MinuteShield reads workflow YAML, shows which jobs drive the change and can enforce a budget set on the base branch.
 
 [![CI](https://github.com/Tirthanand17/MinuteShield/actions/workflows/ci.yml/badge.svg)](https://github.com/Tirthanand17/MinuteShield/actions/workflows/ci.yml)
 [![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-MinuteShield-blue?logo=github)](https://github.com/marketplace/actions/minuteshield)
 
-**Marketplace:** https://github.com/marketplace/actions/minuteshield  
-**Live calculator/site:** https://tirthanand17.github.io/MinuteShield/
+[Marketplace](https://github.com/marketplace/actions/minuteshield) · [Cost calculator](https://tirthanand17.github.io/MinuteShield/) · [FAQ](docs/FAQ.md) · [Contributing](CONTRIBUTING.md)
 
-## Why MinuteShield
+## Try a change locally
 
-GitHub Actions cost problems are often discovered after usage has already accumulated. MinuteShield moves that feedback into code review: **what will this workflow change likely add or save per month?**
+What happens if you add macOS to a Linux test matrix that runs on Node 22 and 24?
 
-## What v0.1 does
+| Workflow | Jobs per run | Estimated monthly cost |
+| --- | ---: | ---: |
+| [Linux](examples/linux.yml) | 2 | $14.40 |
+| [Linux and macOS](examples/cross-platform.yml) | 4 | $163.20 |
+| **Change** | **+2** | **+$148.80** |
 
-- Reads changed workflow YAML from the GitHub API; it does **not** execute pull-request code.
-- Uses current standard GitHub-hosted runner rates.
-- Calibrates run frequency and job duration from recent Actions history when permissions allow.
-- Expands static matrices and detects dynamic matrices.
-- Estimates before/after monthly cost for changed workflows.
-- Flags macOS runner cost, missing timeouts, missing PR cancellation, oversized matrices, high-frequency schedules, unpriced custom runners, and potential push+PR duplication.
-- Posts an idempotent PR comment and a GitHub Actions job summary.
-- Enforces trusted policy thresholds from the **base branch** `.minuteshield.yml`.
-- Falls back to configurable assumptions when history is sparse or unavailable.
-- For brand-new workflows, ignores PR-only execution history and uses trusted fallback assumptions; scheduled workflows are never estimated below their observable cron frequency.
+The extra two jobs cross the default $50 increase limit. The demo assumes eight minutes per job, five runs per day and a 30-day month. At the built-in macOS rate, the added cost is `2 × 8 × 5 × 30 × $0.062 = $148.80`. The comparison uses list prices. Standard hosted runners can be free for public repositories.
 
-## Install
+With Node.js 24 or later, run the demo on `main`. It reads local files and needs no GitHub token. It never runs the sample jobs.
 
-Install from the [GitHub Marketplace](https://github.com/marketplace/actions/minuteshield), or add this workflow to the repository you want to protect:
+```bash
+git clone https://github.com/Tirthanand17/MinuteShield.git
+cd MinuteShield
+npm ci
+npm run demo
+```
+
+Compare your own workflow files with `npm run demo -- before.yml after.yml`. Local comparisons use the default policy and assume no run history. The demo prints the report even when the estimated change crosses a threshold.
+
+## Install the released Action
+
+Save [this example](docs/install-example.yml) as `.github/workflows/minuteshield.yml`. It uses read-only permissions and writes the report to the Actions job summary. Policy findings do not fail the check in this configuration.
 
 ```yaml
-name: CI cost guard
+name: MinuteShield
 on:
   pull_request:
     paths:
       - '.github/workflows/**'
-
 permissions:
   contents: read
   actions: read
-  pull-requests: write
-
+  pull-requests: read
+concurrency:
+  group: minuteshield-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
-  minuteshield:
-    runs-on: ubuntu-slim
+  cost-guard:
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: Tirthanand17/MinuteShield@v0
+      - uses: Tirthanand17/MinuteShield@v0.1.1
         with:
           github-token: ${{ github.token }}
+          comment: 'false'
+          fail-on-policy: 'false'
 ```
 
-`v0` tracks the latest compatible v0 release; the current patch is `v0.1.1`. Copy `.minuteshield.yml.example` to `.minuteshield.yml` if you want custom warning/fail thresholds. For stricter supply-chain controls, pin the action to an immutable full commit SHA instead of a moving version tag.
+The example pins the published `v0.1.1` release. The local demo, daily schedule fixes and per-runner matrix estimates shown here are on `main` and are pending release. See the [changelog](CHANGELOG.md).
+
+- To post and update a PR comment, set `comment: 'true'` and grant `pull-requests: write` where allowed.
+- To enforce a budget, copy [the example configuration](.minuteshield.yml.example) to `.minuteshield.yml` on the base branch, set the thresholds, then enable `fail-on-policy: 'true'`.
+- To change a runner price, set `customRunnerRates` in that configuration. Compare the built-in values with [GitHub's rates](https://docs.github.com/en/billing/reference/actions-runner-pricing).
 
 ## Outputs
 
@@ -66,7 +78,13 @@ jobs:
 
 MinuteShield combines runner USD/minute × rounded historical job duration × matrix copies × estimated runs/day × 30. Recent workflow history is preferred for workflows that already exist on the trusted base branch; new workflows use configured fallback values. Trigger changes can scale historical frequency, and simple cron schedules are evaluated statically.
 
-The result is a **preventive estimate, not an invoice**. Included plan minutes, dynamic matrices, conditional jobs, custom/self-hosted economics, enterprise arrangements, taxes, and future GitHub pricing can make billed spend differ.
+Actual charges depend on included minutes, repository visibility, skipped jobs, runner type and account pricing.
+
+### Matrix jobs
+
+On `main`, a job using `runs-on: ${{ matrix.os }}` is priced separately for each runner. MinuteShield applies `exclude` before `include` and groups identical runner labels within each job. See [GitHub’s matrix examples](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations).
+
+A **Partial estimate** means at least one side has unpriced runners or a matrix that could not be fully expanded. Known costs still count toward policy. Verify the missing values before interpreting a decrease as savings. Expansion is capped at 256 combinations per job.
 
 ### Daily schedules
 
@@ -83,7 +101,7 @@ See [`SECURITY.md`](SECURITY.md) for vulnerability reporting.
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run check
 ```
 
@@ -93,10 +111,10 @@ The JavaScript Action bundle is generated into `dist/` with `@vercel/ncc` and co
 
 MinuteShield v0.1.1 is publicly released. Its new-workflow accuracy fix was validated from the separate public [demo repository](https://github.com/Tirthanand17/MinuteShield-demo) using the same workflow path that exposed the v0.1.0 underestimation: the estimate increased from about $1.98/month to $74.40/month and correctly crossed the configured $50 policy threshold while the macOS fixture itself remained skipped. See [`BUILD_STATUS.md`](BUILD_STATUS.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
-## Product direction
+## Contributing
 
-The free Marketplace Action is the self-serve acquisition layer. A later paid cloud tier can add organization-wide policy, multi-repository trends, budget ownership, scheduled reports, and central audit history without changing the local action's safety model. See `docs/ARCHITECTURE.md`, `docs/VALIDATION.md`, and `docs/MONETIZATION.md`.
+If an estimate looks wrong, [report a reproducible example](https://github.com/Tirthanand17/MinuteShield/issues/new/choose). Include a minimal pair of workflow files, the expected calculation and the version you used. Remove private names, URLs and credentials first. See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and pull request guidance.
 
 ## License
 
-MIT.
+[MIT](LICENSE).
